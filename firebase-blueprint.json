@@ -1,0 +1,65 @@
+{
+  "entities": {
+    "DirectoryUser": {
+      "title": "DirectoryUser",
+      "description": "A user profile entry managed inside an authenticated owner's UserHub directory.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the directory owner."
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Display full name of the managed user (2-80 chars)."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Email address of the managed user (3-120 chars)."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["ADMIN", "EDITOR", "MEMBER", "VIEWER"],
+          "description": "Assigned workspace role."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ACTIVE", "INVITED", "SUSPENDED"],
+          "description": "Account membership status."
+        },
+        "department": {
+          "type": "string",
+          "description": "Optional department or team name (0-60 chars)."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Optional phone number (0-30 chars)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional administrative notes (0-250 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation and update."
+        }
+      },
+      "required": ["ownerId", "fullName", "email", "role", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{ownerId}/directory_users/{memberId}": {
+      "schema": {
+        "$ref": "#/entities/DirectoryUser"
+      },
+      "description": "Owner-isolated subcollection of managed user records for real-time directory synchronization."
+    }
+  }
+}

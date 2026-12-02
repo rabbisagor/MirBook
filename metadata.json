@@ -1,0 +1,6 @@
+{
+  "name": "UserHub",
+  "description": "Responsive user directory and management app with Firebase Google Sign-In and real-time Firestore database sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

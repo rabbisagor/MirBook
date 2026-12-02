@@ -1,0 +1,91 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(ownerId) {
+      return isSignedIn() && request.auth.uid == ownerId;
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+             email.size() >= 3 &&
+             email.size() <= 120 &&
+             email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
+    function isValidRole(role) {
+      return role is string && role in ['ADMIN', 'EDITOR', 'MEMBER', 'VIEWER'];
+    }
+
+    function isValidStatus(status) {
+      return status is string && status in ['ACTIVE', 'INVITED', 'SUSPENDED'];
+    }
+
+    function isValidDirectoryUser(data) {
+      return data.ownerId is string &&
+             data.ownerId.size() >= 1 &&
+             data.ownerId.size() <= 128 &&
+             data.fullName is string &&
+             data.fullName.size() >= 2 &&
+             data.fullName.size() <= 80 &&
+             isValidEmail(data.email) &&
+             isValidRole(data.role) &&
+             isValidStatus(data.status) &&
+             (!('department' in data) || (data.department is string && data.department.size() <= 60)) &&
+             (!('phone' in data) || (data.phone is string && data.phone.size() <= 30)) &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 250)) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{ownerId}/directory_users/{memberId} {
+      allow get: if isOwner(ownerId) && isValidId(memberId);
+
+      // Subcollection wildcard ownerId enforces per-user ownership without inspecting existing()
+      allow list: if isOwner(ownerId);
+
+      allow create: if isOwner(ownerId) &&
+                       isValidId(memberId) &&
+                       incoming().ownerId == request.auth.uid &&
+                       incoming().keys().hasAll(['ownerId', 'fullName', 'email', 'role', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['ownerId', 'fullName', 'email', 'role', 'status', 'department', 'phone', 'notes', 'createdAt', 'updatedAt']) &&
+                       isValidDirectoryUser(incoming());
+
+      allow update: if isOwner(ownerId) &&
+                       isValidId(memberId) &&
+                       isValidDirectoryUser(incoming()) &&
+                       incoming().ownerId == existing().ownerId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['role', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'email', 'role', 'status', 'department', 'phone', 'notes', 'updatedAt'])
+                       );
+
+      allow delete: if isOwner(ownerId) && isValidId(memberId);
+    }
+  }
+}

@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">UserHub</string>
+    <string name="tagline">Real-time team &amp; user directory</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="add_user">Add User</string>
+    <string name="edit_user">Edit User</string>
+    <string name="search_users_hint">Search by name, email, or team…</string>
+    <string name="live_sync">Live Sync</string>
+    <string name="cd_hero_illustration">Connected team directory network illustration</string>
+    <string name="cd_add_user">Add a new user to directory</string>
+    <string name="cd_clear_search">Clear search query</string>
+    <string name="cd_account_menu">Open account menu</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_copy_email">Copy email address</string>
+</resources>
